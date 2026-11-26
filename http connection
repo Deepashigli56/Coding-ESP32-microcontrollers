@@ -1,0 +1,29 @@
+#include<wifi.h>
+#include<HTTPClient.h>
+
+const char* ssid = "your ssid here";
+const char* password = "your password here";
+
+void setup(){
+  Serial.begin(115200);
+  Wifi.begin(ssid , password);
+ 
+  while (wifi.status()!= WL_CONNECTED){
+      delay(500);
+      Serial.print("....");
+  }
+    HTTPClient http;
+    http.begin("http://worldtimeapi.org/api/timezone/Asia/Kolkata");
+    int code = http.GET();
+  if (code > 0){
+    Serial.print("Status :");
+    Serial.println(code);
+    String payload = http.getString();
+    Serial.println(payload);
+    }
+ else {
+    Serial.print("not connected/ error connecting");
+  }
+http.end();
+}
+void loop(){}
