@@ -1,0 +1,58 @@
+#include<Wifi.h>
+#include<PubSubClient.h>
+
+const int LED = 4;
+
+const char* ssid = "your ssid here";
+const char* password = "your password here";
+const char* broker = "broker.hivemq.com";
+unsigned long  lastSend = 0;
+
+WifiClient espClient;
+PubSubClient client(espClient);
+
+void callback(char* topic ,byte* payload ,unsigned int length){
+String msg = "";
+for (unsigned int i = 0; i< length; i++){
+msg =+ (char)payload[i];
+}
+Serial.println("GOT MESSAGE:");
+Serial.println(msg);
+
+
+if (msg == "ON"){digitalWrite(LED, HIGH);}
+if (msg == "OFF"){digitalWrite(LED,LOW);}
+
+}
+void reconnect(){
+while(!client.connected()){
+
+Serial.println("MQTT is getting connected");
+if(client.connect("esp32_learner_123"))
+{Serial.println("connected");
+client.subscribe("esp32_learner/led");
+else{ delay(500);}
+}}
+end;
+else{
+delay(2000)}
+}
+}
+void setup(){
+Serial.begin(115200);
+Wifi.begin(ssid , password);
+pinMode(LED, OUTPUT);
+while(!wifi.status() != WL_CONNECTED){ delay(500);
+
+}
+client.setCallback(callback);
+client.setServer(broker , 1883);
+}
+
+}
+void loop(){
+if (!client.connected()) reconnect();
+client.loop();
+if (millis() - lastSend >= 5000)
+lastSend = millis();
+client.publish("esp32_learner/status", "alive")}
